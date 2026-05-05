@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final 450 — DSA Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #090909;
+  --surface: #111;
+  --surface2: #181818;
+  --surface3: #1e1e1e;
+  --border: #1f1f1f;
+  --border2: #2a2a2a;
+  --accent: #00ff88;
+  --accent-dim: rgba(0,255,136,0.1);
+  --amber: #ffb800;
+  --amber-dim: rgba(255,184,0,0.1);
+  --red: #ff4455;
+  --red-dim: rgba(255,68,85,0.1);
+  --blue: #4d9fff;
+  --blue-dim: rgba(77,159,255,0.1);
+  --purple: #b06aff;
+  --purple-dim: rgba(176,106,255,0.1);
+  --text: #efefef;
+  --text2: #777;
+  --text3: #3a3a3a;
+  --easy: #00ff88;
+  --medium: #ffb800;
+  --hard: #ff4455;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Syne', sans-serif;
+  --r: 8px;
+  --rlg: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+/* ── HEADER ── */
+.header {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(9,9,9,0.96);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0 1.5rem; height: 54px;
+}
+.logo { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .1em; white-space: nowrap; }
+.h-bar-wrap { flex: 1; max-width: 180px; height: 3px; background: var(--border2); border-radius: 99px; overflow: hidden; }
+.h-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .6s; }
+.h-pct { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); }
+.h-nums { display: flex; gap: 1rem; margin-left: auto; }
+.h-num { font-family: var(--mono); font-size: 11px; color: var(--text2); white-space: nowrap; }
+.h-num b { color: var(--text); }
+
+/* streak */
+.streak-pill {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--amber-dim); border: 1px solid rgba(255,184,0,.2);
+  border-radius: 99px; padding: 3px 10px;
+  font-family: var(--mono); font-size: 11px; color: var(--amber);
+  white-space: nowrap;
+}
+
+/* ── MAIN ── */
+.main { max-width: 980px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+
+/* ── HERO ── */
+.hero { padding: 1.5rem 0 2rem; border-bottom: 1px solid var(--border); margin-bottom: 1.75rem; }
+.hero-tag { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .4rem; }
+.hero-title { font-size: clamp(26px,5vw,46px); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin-bottom: .6rem; }
+.hero-title .dim { color: var(--text3); }
+.hero-sub { font-family: var(--mono); font-size: 12px; color: var(--text2); }
+
+/* ── DAILY GOAL RING ── */
+.top-widgets { display: grid; grid-template-columns: 1fr auto; gap: 1rem; margin-bottom: 1.5rem; align-items: start; }
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: .875rem 1rem; text-align: center; position: relative; overflow: hidden;
+}
+.stat-card::after { content:''; position:absolute; top:0;left:0;right:0;height:2px; }
+.stat-card.s-total::after { background: var(--text3); }
+.stat-card.s-solved::after { background: var(--accent); }
+.stat-card.s-left::after { background: var(--blue); }
+.stat-card.s-rev::after { background: var(--amber); }
+.stat-num { font-family: var(--mono); font-size: 26px; font-weight: 700; line-height: 1; margin-bottom: 3px; }
+.s-solved .stat-num { color: var(--accent); }
+.s-left .stat-num { color: var(--blue); }
+.s-rev .stat-num { color: var(--amber); }
+.stat-label { font-size: 10px; color: var(--text2); font-family: var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+
+/* daily goal widget */
+.goal-widget {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 1rem; display: flex; flex-direction: column; align-items: center; gap: .5rem;
+  min-width: 130px;
+}
+.goal-ring-wrap { position: relative; width: 72px; height: 72px; }
+.goal-ring { transform: rotate(-90deg); }
+.goal-ring-track { fill: none; stroke: var(--border2); stroke-width: 5; }
+.goal-ring-fill { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset .5s; }
+.goal-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.goal-num { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--accent); line-height: 1; }
+.goal-denom { font-family: var(--mono); font-size: 9px; color: var(--text2); }
+.goal-label { font-family: var(--mono); font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; }
+.goal-set { display: flex; gap: 4px; align-items: center; }
+.goal-input {
+  width: 40px; background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 4px; color: var(--text); font-family: var(--mono); font-size: 11px;
+  padding: 3px 5px; text-align: center; outline: none;
+}
+.goal-input:focus { border-color: var(--accent); }
+.goal-set-btn {
+  font-family: var(--mono); font-size: 10px; padding: 3px 7px;
+  background: var(--accent-dim); color: var(--accent);
+  border: 1px solid rgba(0,255,136,.2); border-radius: 4px; cursor: pointer;
+}
+
+/* ── CONTROLS ── */
+.controls { display: flex; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center; }
+.search-wrap { flex: 1; min-width: 180px; position: relative; }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text3); font-family: var(--mono); font-size: 12px; pointer-events: none; }
+.search-input {
+  width: 100%; background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--r); color: var(--text); font-family: var(--mono); font-size: 13px;
+  padding: 8px 12px 8px 30px; outline: none; transition: border-color .2s;
+}
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text3); }
+.topic-select {
+  background: var(--surface); border: 1px solid var(--border2); border-radius: var(--r);
+  color: var(--text); font-family: var(--mono); font-size: 12px; padding: 8px 12px; outline: none; cursor: pointer;
+}
+.pills { display: flex; gap: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 3px; }
+.pill {
+  font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 5px;
+  border: none; background: transparent; color: var(--text2); cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.pill:hover { color: var(--text); }
+.pill.p-active { background: var(--accent); color: #000; font-weight: 700; }
+.pill.p-rev { background: var(--amber); color: #000; font-weight: 700; }
+.pill.p-done { background: var(--accent); color: #000; font-weight: 700; }
+.pill.p-todo { background: var(--blue); color: #000; font-weight: 700; }
+.pill.p-hard-f { background: var(--red); color: #fff; font-weight: 700; }
+
+/* ── DIFF LEGEND ── */
+.diff-legend { display: flex; gap: 10px; margin-bottom: 1.25rem; align-items: center; }
+.diff-legend span { font-family: var(--mono); font-size: 11px; color: var(--text2); }
+.dl-item { display: flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 11px; cursor: pointer; }
+.dl-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+/* ── TOPIC SECTIONS ── */
+.topics { display: flex; flex-direction: column; gap: 8px; }
+.topic-sec { border: 1px solid var(--border); border-radius: var(--rlg); overflow: hidden; animation: fadeUp .3s ease both; }
+.topic-sec:hover { border-color: var(--border2); }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+.topic-hd {
+  display: flex; align-items: center; gap: 10px;
+  padding: .8rem 1.1rem; background: var(--surface);
+  cursor: pointer; user-select: none; transition: background .15s;
+}
+.topic-hd:hover { background: var(--surface2); }
+.topic-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); flex-shrink: 0; transition: background .3s; }
+.topic-dot.partial { background: var(--amber); }
+.topic-dot.done { background: var(--accent); }
+.topic-name { font-size: 14px; font-weight: 700; flex: 1; letter-spacing: -.01em; }
+.topic-badge {
+  font-family: var(--mono); font-size: 9px; padding: 2px 7px;
+  background: var(--accent-dim); color: var(--accent);
+  border-radius: 99px; border: 1px solid rgba(0,255,136,.2);
+  display: none;
+}
+.topic-badge.show { display: inline-block; }
+.topic-mini-bar { flex: 0 0 100px; height: 3px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.topic-mini-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
+.topic-cnt { font-family: var(--mono); font-size: 11px; color: var(--text2); min-width: 40px; text-align: right; }
+.topic-chev { width: 14px; height: 14px; color: var(--text3); transition: transform .2s; flex-shrink: 0; }
+.topic-chev.open { transform: rotate(90deg); }
+.topic-body { display: none; }
+.topic-body.open { display: block; }
+
+/* ── PROBLEM ROWS ── */
+.p-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 1.1rem; border-top: 1px solid var(--border);
+  transition: background .1s; position: relative;
+}
+.p-row:hover { background: var(--surface2); }
+.p-row.p-done-row { opacity: .55; }
+
+/* checkbox */
+.cb {
+  width: 17px; height: 17px; flex-shrink: 0;
+  border: 1.5px solid var(--border2); border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .15s; background: transparent;
+}
+.cb:hover { border-color: var(--accent); }
+.cb.on { background: var(--accent); border-color: var(--accent); }
+.cb-tick { display: none; color: #000; font-size: 10px; font-weight: 900; }
+.cb.on .cb-tick { display: block; }
+
+.p-name { flex: 1; font-size: 13px; color: var(--text); line-height: 1.4; }
+.p-name.struck { color: var(--text3); text-decoration: line-through; text-decoration-color: var(--text3); }
+
+/* difficulty tag */
+.diff-tag {
+  font-family: var(--mono); font-size: 9px; padding: 2px 7px;
+  border-radius: 99px; cursor: pointer; flex-shrink: 0;
+  border: 1px solid transparent; transition: all .15s; white-space: nowrap;
+}
+.diff-none { background: var(--surface3); color: var(--text2); border-color: var(--border2); }
+.diff-easy { background: rgba(0,255,136,.12); color: var(--easy); }
+.diff-medium { background: rgba(255,184,0,.12); color: var(--medium); }
+.diff-hard { background: rgba(255,68,85,.12); color: var(--hard); }
+
+/* revision */
+.rev-btn {
+  font-family: var(--mono); font-size: 10px; padding: 2px 8px;
+  border-radius: 4px; border: 1px solid var(--border2);
+  background: transparent; color: var(--text3); cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.rev-btn:hover { border-color: var(--amber); color: var(--amber); }
+.rev-btn.on { background: var(--amber-dim); color: var(--amber); border-color: transparent; }
+
+/* notes */
+.note-btn {
+  font-family: var(--mono); font-size: 10px; padding: 2px 8px;
+  border-radius: 4px; border: 1px solid var(--border2);
+  background: transparent; color: var(--text3); cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.note-btn:hover { border-color: var(--purple); color: var(--purple); }
+.note-btn.has-note { background: var(--purple-dim); color: var(--purple); border-color: transparent; }
+
+/* note expand */
+.note-area-wrap { display: none; padding: 6px 1.1rem 8px calc(1.1rem + 25px); border-top: 1px solid var(--border); background: var(--surface2); }
+.note-area-wrap.open { display: block; }
+.note-area {
+  width: 100%; background: var(--surface3); border: 1px solid var(--border2);
+  border-radius: 5px; color: var(--text); font-family: var(--mono); font-size: 12px;
+  padding: 6px 8px; resize: none; outline: none; line-height: 1.5; min-height: 52px;
+  transition: border-color .2s;
+}
+.note-area:focus { border-color: var(--purple); }
+.note-area::placeholder { color: var(--text3); }
+
+/* ── REVISION PANEL ── */
+.rev-panel {
+  background: var(--surface); border: 1px solid rgba(255,184,0,.2);
+  border-radius: var(--rlg); padding: 1.25rem; margin-bottom: 1.5rem;
+  display: none;
+}
+.rev-panel.show { display: block; }
+.rev-panel-title { font-family: var(--mono); font-size: 12px; color: var(--amber); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1rem; }
+.rev-list { display: flex; flex-direction: column; gap: 6px; }
+.rev-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; background: var(--surface2);
+  border-radius: 6px; font-size: 12px;
+}
+.rev-item-topic { font-family: var(--mono); font-size: 10px; color: var(--amber); flex-shrink: 0; }
+.rev-item-name { flex: 1; color: var(--text); }
+.rev-clear-btn {
+  font-family: var(--mono); font-size: 9px; padding: 2px 6px;
+  background: transparent; border: 1px solid var(--border2);
+  color: var(--text3); border-radius: 4px; cursor: pointer;
+}
+.rev-clear-btn:hover { border-color: var(--red); color: var(--red); }
+
+/* ── FOOTER ── */
+.footer { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--text3); }
+.reset-btn {
+  font-family: var(--mono); font-size: 11px; color: var(--red);
+  background: transparent; border: 1px solid rgba(255,68,85,.25);
+  border-radius: var(--r); padding: 5px 12px; cursor: pointer; opacity: .6; transition: all .15s;
+}
+.reset-btn:hover { opacity: 1; background: var(--red-dim); }
+
+/* empty */
+.empty { text-align: center; padding: 3rem 1rem; color: var(--text3); font-family: var(--mono); font-size: 13px; }
+
+/* responsive */
+@media(max-width:640px) {
+  .stats-grid { grid-template-columns: repeat(2,1fr); }
+  .top-widgets { grid-template-columns: 1fr; }
+  .goal-widget { flex-direction: row; justify-content: space-around; min-width: unset; }
+  .topic-mini-bar { display: none; }
+  .h-nums { display: none; }
+  .diff-legend { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">DSA/450</div>
+  <div class="h-bar-wrap"><div class="h-bar-fill" id="hbar"></div></div>
+  <div class="h-pct" id="hpct">0%</div>
+  <div class="h-nums">
+    <div class="h-num">solved <b id="h-done">0</b></div>
+    <div class="h-num">left <b id="h-left">450</b></div>
+  </div>
+  <div class="streak-pill" id="streak-pill">🔥 <span id="streak-num">0</span> day streak</div>
+</header>
+
+<main class="main">
+  <div class="hero">
+    <div class="hero-tag">Love Babbar's curated sheet</div>
+    <h1 class="hero-title">Final 450 <span class="dim">DSA Tracker</span></h1>
+    <div class="hero-sub">Difficulty tags · Revision queue · Notes · Daily goal · Streaks</div>
+  </div>
+
+  <!-- STATS + GOAL -->
+  <div class="top-widgets">
+    <div class="stats-grid">
+      <div class="stat-card s-total"><div class="stat-num" id="s-total">450</div><div class="stat-label">Total</div></div>
+      <div class="stat-card s-solved"><div class="stat-num" id="s-done">0</div><div class="stat-label">Solved</div></div>
+      <div class="stat-card s-left"><div class="stat-num" id="s-left">450</div><div class="stat-label">Left</div></div>
+      <div class="stat-card s-rev"><div class="stat-num" id="s-rev">0</div><div class="stat-label">Revision</div></div>
+    </div>
+    <div class="goal-widget">
+      <div class="goal-label">Daily Goal</div>
+      <div class="goal-ring-wrap">
+        <svg class="goal-ring" width="72" height="72" viewBox="0 0 72 72">
+          <circle class="goal-ring-track" cx="36" cy="36" r="30"/>
+          <circle class="goal-ring-fill" id="goal-ring-fill" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+        </svg>
+        <div class="goal-center">
+          <div class="goal-num" id="goal-today">0</div>
+          <div class="goal-denom">/ <span id="goal-target-disp">5</span></div>
+        </div>
+      </div>
+      <div class="goal-set">
+        <input class="goal-input" id="goal-input" type="number" min="1" max="50" value="5" placeholder="5">
+        <button class="goal-set-btn" onclick="setGoal()">Set</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVISION PANEL -->
+  <div class="rev-panel" id="rev-panel">
+    <div class="rev-panel-title">⚡ Revision Queue</div>
+    <div class="rev-list" id="rev-list"></div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">/</span>
+      <input class="search-input" id="search" placeholder="search problems..." oninput="renderAll()">
+    </div>
+    <select class="topic-select" id="topic-filter" onchange="renderAll()"><option value="">All topics</option></select>
+    <div class="pills">
+      <button class="pill p-active" onclick="setFilter('all',this,'p-active')">All</button>
+      <button class="pill" onclick="setFilter('todo',this,'p-todo')">Unsolved</button>
+      <button class="pill" onclick="setFilter('done',this,'p-done')">Solved</button>
+      <button class="pill" onclick="setFilter('rev',this,'p-rev')">Revision</button>
+      <button class="pill" onclick="setFilter('hard',this,'p-hard-f')">Hard Only</button>
+      <button class="pill" onclick="setFilter('notes',this,'p-active')">Has Notes</button>
+    </div>
+  </div>
+
+  <div class="diff-legend">
+    <span>Difficulty:</span>
+    <div class="dl-item" title="Filter easy"><div class="dl-dot" style="background:var(--easy)"></div><span style="color:var(--easy);font-family:var(--mono);font-size:11px">Easy</span></div>
+    <div class="dl-item" title="Filter medium"><div class="dl-dot" style="background:var(--medium)"></div><span style="color:var(--medium);font-family:var(--mono);font-size:11px">Medium</span></div>
+    <div class="dl-item" title="Filter hard"><div class="dl-dot" style="background:var(--hard)"></div><span style="color:var(--hard);font-family:var(--mono);font-size:11px">Hard</span></div>
+    <span style="margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--text2)">click difficulty tag on any problem to set it</span>
+  </div>
+
+  <div class="topics" id="topics"></div>
+
+  <div class="footer">
+    <span id="f-pct" style="font-family:var(--mono);font-size:11px;color:var(--text3)">0% complete · progress saved locally</span>
+    <button class="reset-btn" onclick="resetAll()">Reset all progress</button>
+  </div>
+</main>
+
+<script>
+const DATA = [
+  {topic:"Array",problems:[
+    "Reverse the array","Find the maximum and minimum element in an array","Find the Kth max and min element of an array",
+    "Sort array of 0s, 1s and 2s — Dutch National Flag","Move all negative elements to one side",
+    "Find Union and Intersection of two sorted arrays","Cyclically rotate an array by one",
+    "Largest sum contiguous subarray — Kadane's Algo [V.IMP]","Minimise the maximum difference between heights [V.IMP]",
+    "Minimum no. of jumps to reach end of array","Find duplicate in array of N+1 integers",
+    "Merge 2 sorted arrays without extra space","Merge Intervals","Next Permutation",
+    "Count Inversions","Best time to buy and sell stock",
+    "Find all pairs with sum equal to given number","Find common elements in 3 sorted arrays",
+    "Rearrange array in alternating positive and negative","Find subarray with sum equal to 0",
+    "Find factorial of a large number","Find maximum product subarray",
+    "Find longest consecutive subsequence","Find elements appearing more than n/k times",
+    "Maximum profit by buying and selling share atmost twice","Find whether an array is subset of another array",
+    "Find triplet that sums to given value","Trapping Rain Water","Chocolate Distribution Problem",
+    "Smallest subarray with sum greater than given value","Three way partitioning around a given value",
+    "Minimum swaps to bring elements ≤ K together","Minimum operations to make array palindrome",
+    "Median of 2 sorted arrays of equal size","Median of 2 sorted arrays of different size"
+  ]},
+  {topic:"Matrix",problems:[
+    "Spiral traversal on a Matrix","Search an element in a matrix",
+    "Find median in a row-wise sorted matrix","Find row with maximum no. of 1s",
+    "Print elements in sorted order from row-col sorted matrix","Maximum size rectangle",
+    "Find a specific pair in matrix","Rotate matrix by 90 degrees",
+    "Kth smallest element in row-column sorted matrix","Common elements in all rows of given matrix"
+  ]},
+  {topic:"Stacks & Queues",problems:[
+    "Implement Stack from Scratch","Implement Queue from Scratch","Implement 2 stacks in an array",
+    "Find the middle element of a stack","Implement N stacks in an Array","Valid or Balanced parenthesis",
+    "Reverse a String using Stack","Stack that supports getMin() in O(1) time and O(1) space",
+    "Find the next Greater element","The Celebrity Problem","Arithmetic Expression evaluation",
+    "Evaluation of Postfix expression","Insert element at bottom without other data structure",
+    "Reverse a stack using recursion","Sort a Stack using recursion","Merge Overlapping Intervals",
+    "Largest rectangular Area in Histogram","Length of the Longest Valid Substring",
+    "Expression contains redundant bracket or not","Implement Stack using Queue","Implement Stack using Deque",
+    "Stack Permutations","Implement Queue using Stack","Implement n queue in an array",
+    "Implement a Circular queue","LRU Cache Implementation","Reverse a Queue using recursion",
+    "Reverse the first K elements of a queue","Interleave first half of queue with second half",
+    "First circular tour that visits all Petrol Pumps","Minimum time required to rot all oranges",
+    "Distance of nearest cell having 1 in binary matrix","First negative integer in every window of size k",
+    "Check if all levels of two trees are anagrams","Sum of min and max of all subarrays of size k",
+    "Minimum sum of squares of char counts after removing k chars",
+    "Queue based approach for first non-repeating character in stream","Next Smaller Element"
+  ]},
+  {topic:"LinkedList",problems:[
+    "Reverse the Linked List (iterative and recursive)","Reverse a Linked List in group of Given Size [V.IMP]",
+    "Detect loop in a linked list","Delete loop in a linked list","Find starting point of the loop",
+    "Remove Duplicates in a sorted Linked List","Remove Duplicates in an unsorted Linked List",
+    "Move the last element to Front in a Linked List","Add 1 to number represented as Linked List",
+    "Add two numbers represented by linked lists","Intersection of two Sorted Linked Lists",
+    "Intersection Point of two Linked Lists","Merge Sort for Linked Lists [V.IMP]",
+    "Quicksort for Linked Lists [V.IMP]","Find the middle element of a linked list",
+    "Check if a linked list is circular","Split a Circular linked list into two halves",
+    "Check whether Singly Linked list is a palindrome","Deletion from a Circular Linked List",
+    "Reverse a Doubly Linked list","Find pairs with given sum in a DLL",
+    "Count triplets in sorted DLL with sum equal to X","Sort a k-sorted Doubly Linked list [V.IMP]",
+    "Rotate DoublyLinked list by N nodes","Rotate a DLL in group of Given Size [V.IMP]",
+    "Can we reverse a linked list in less than O(n)?","Why Quicksort for Arrays and Merge Sort for LinkedLists?",
+    "Flatten a Linked List","Sort a LL of 0s, 1s and 2s","Clone a linked list with next and random pointer",
+    "Merge K sorted Linked lists","Multiply 2 numbers represented by LL",
+    "Delete nodes which have greater value on right side","Segregate even and odd nodes in a Linked List",
+    "Nth node from the end of a Linked List","First non-repeating character from a stream"
+  ]},
+  {topic:"Binary Trees",problems:[
+    "Level order traversal","Reverse Level Order traversal","Height of a tree","Diameter of a tree",
+    "Mirror of a tree","Inorder Traversal — recursive and iterative","Preorder Traversal — recursive and iterative",
+    "Postorder Traversal — recursive and iterative","Left View of a tree","Right View of a tree",
+    "Top View of a tree","Bottom View of a tree","Zig-Zag traversal of a binary tree",
+    "Check if a tree is balanced or not","Diagonal Traversal of a Binary tree",
+    "Boundary traversal of a Binary tree","Construct Binary Tree from String with Bracket Representation",
+    "Convert Binary tree into Doubly Linked List","Convert Binary tree into Sum tree",
+    "Construct Binary tree from Inorder and Preorder traversal",
+    "Find minimum swaps to convert Binary tree into BST","Check if Binary tree is Sum tree",
+    "Check if all leaf nodes are at same level","Check if Binary Tree contains duplicate subtrees of size 2+",
+    "Check if 2 trees are mirror or not","Sum of Nodes on Longest path from root to leaf",
+    "Check if given graph is tree or not [IMP]","Find Largest subtree sum in a tree",
+    "Maximum Sum of nodes — no two adjacent","Print all K-Sum paths in a Binary tree",
+    "Find LCA in a Binary tree","Find distance between 2 nodes in a Binary tree",
+    "Kth Ancestor of node in a Binary tree","Find all Duplicate subtrees in a Binary tree [IMP]",
+    "Tree Isomorphism Problem"
+  ]},
+  {topic:"Binary Search Trees",problems:[
+    "Find a value in a BST","Deletion of a node in a BST","Find min and max value in a BST",
+    "Find inorder successor and predecessor in a BST","Check if a tree is a BST or not",
+    "Populate Inorder successor of all nodes","Find LCA of 2 nodes in a BST",
+    "Construct BST from preorder traversal","Convert Binary tree into BST",
+    "Convert a normal BST into a Balanced BST","Merge two BST [V.V.V IMP]",
+    "Find Kth largest element in a BST","Find Kth smallest element in a BST",
+    "Count pairs from 2 BST whose sum equals X","Find the median of BST in O(n) time and O(1) space",
+    "Count BST nodes in a given range","Replace every element with least greater on its right",
+    "Find conflicting appointments","Check preorder is valid or not",
+    "Check whether BST contains Dead end","Largest BST in a Binary Tree [V.V.V.V.V IMP]",
+    "Flatten BST to sorted list"
+  ]},
+  {topic:"Greedy",problems:[
+    "Activity Selection Problem","Job Sequencing Problem","Huffman Coding","Water Connection Problem",
+    "Fractional Knapsack Problem","Minimum number of Coins","Maximum trains for which stoppage can be provided",
+    "Minimum Platforms Problem","Buy Maximum Stocks if i stocks can be bought on i-th day",
+    "Find the minimum and maximum amount to buy all N candies","Minimize Cash Flow among friends",
+    "Minimum Cost to cut a board into squares","Check if it is possible to survive on Island",
+    "Find maximum meetings in one room","Maximum product subset of an array",
+    "Maximize array sum after K negations","Maximize the sum of arr[i]*i",
+    "Maximum sum of absolute difference of an array","Maximize sum of consecutive differences in circular array",
+    "Minimum sum of absolute difference of pairs of two arrays","Shortest Job First (SJF) CPU Scheduling",
+    "Least Recently Used (LRU) Page Replacement algorithm","Smallest subset with sum greater than all other elements",
+    "Chocolate Distribution Problem","DEFKIN — Defense of a Kingdom","DIEHARD — DIE HARD",
+    "GERGOVIA — Wine trading in Gergovia","Picking Up Chicks","CHOCOLA — Chocolate",
+    "ARRANGE — Arranging Amplifiers","K Centers Problem","Minimum Cost of ropes",
+    "Find smallest number with given digits and digit sum","Rearrange chars such that no two adjacent are same",
+    "Find maximum sum possible equal sum of three stacks"
+  ]},
+  {topic:"BackTracking",problems:[
+    "Rat in a maze Problem","Printing all solutions in N-Queen Problem","Word Break Problem using Backtracking",
+    "Remove Invalid Parentheses","Sudoku Solver","m Coloring Problem",
+    "Print all palindromic partitions of a string","Subset Sum Problem","The Knight's tour problem",
+    "Tug of War","Find shortest safe route in a path with landmines","Combinational Sum",
+    "Find Maximum number possible by doing at-most K swaps","Print all permutations of a string",
+    "Find if there is a path of more than k length from source","Longest Possible Route in a Matrix with Hurdles",
+    "Print all possible paths from top-left to bottom-right","Partition of a set into K subsets with equal sum",
+    "Find the K-th Permutation Sequence of first N natural numbers"
+  ]},
+  {topic:"String",problems:[
+    "Reverse a String","Check whether a String is Palindrome or not","Find Duplicate characters in a string",
+    "Why strings are immutable in Java?","Check if one string is a rotation of another",
+    "Check if a string is valid shuffle of two strings","Count and Say problem","Longest Palindromic Substring",
+    "Find Longest Recurring Subsequence in String","Print all Subsequences of a string",
+    "Print all permutations of the given string","Split Binary string into substrings with equal 0s and 1s",
+    "Word Wrap Problem [VERY IMP]","Edit Distance [Very Imp]",
+    "Find next greater number with same set of digits [V.V IMP]","Balanced Parenthesis problem",
+    "Word break Problem [Very Imp]","Rabin Karp Algo","KMP Algo",
+    "Convert sentence to mobile numeric keypad sequence",
+    "Minimum number of bracket reversals to balance expression","Count All Palindromic Subsequence in a given String",
+    "Count of given string in 2D character array","Search a Word in a 2D Grid of characters",
+    "Boyer Moore Algorithm for Pattern Searching","Converting Roman Numerals to Decimal",
+    "Longest Common Prefix","Number of flips to make binary string alternate",
+    "Find the first repeated word in string","Minimum number of swaps for bracket balancing",
+    "Find the longest common subsequence between two strings",
+    "Generate all possible valid IP addresses from given string",
+    "Smallest window containing all characters of string itself",
+    "Rearrange chars so no two adjacent are same","Minimum chars to add at front to make palindrome",
+    "Print all anagrams together from sequence of words","Smallest window containing all chars of another string",
+    "Recursively remove all adjacent duplicates","String matching where one string contains wildcard chars",
+    "Function to find customers who could not get a computer",
+    "Transform one string to another using minimum operations","Check if two strings are isomorphic",
+    "Recursively print all sentences from list of word lists"
+  ]},
+  {topic:"Searching & Sorting",problems:[
+    "Find first and last positions of element in sorted array","Find a Fixed Point (value equal to index) in array",
+    "Search in a rotated sorted array","Square root of an integer",
+    "Maximum and minimum using minimum comparisons","Optimum location of point to minimize total distance",
+    "Find the repeating and the missing","Find majority element",
+    "Searching in array where adjacent differ by at most k","Find a pair with a given difference",
+    "Find four elements that sum to a given value","Maximum sum such that no 2 elements are adjacent",
+    "Count triplet with sum smaller than a given value","Merge 2 sorted arrays","Print all subarrays with 0 sum",
+    "Product array Puzzle","Sort array according to count of set bits",
+    "Minimum swaps required to sort the array","Bishu and Soldiers","Rasta and Kheshtak",
+    "Kth smallest number again","Find pivot element in a sorted array","K-th Element of Two Sorted Arrays",
+    "Aggressive cows","Book Allocation Problem","EKOSPOJ","Job Scheduling Algo","Missing Number in AP",
+    "Smallest number with atleast n trailing zeroes in factorial","Painters Partition Problem",
+    "ROTI-Prata SPOJ","DoubleHelix SPOJ","Subset Sums","Find the inversion count",
+    "Implement Merge-sort in-place","Partitioning and Sorting Arrays with Many Repeated Entries"
+  ]},
+  {topic:"Dynamic Programming",problems:[
+    "Coin Change Problem","Knapsack Problem","Binomial Coefficient Problem","Permutation Coefficient Problem",
+    "Program for nth Catalan Number","Matrix Chain Multiplication","Edit Distance","Subset Sum Problem",
+    "Friends Pairing Problem","Gold Mine Problem","Assembly Line Scheduling Problem","Painting the Fence problem",
+    "Maximize The Cut Segments","Longest Common Subsequence","Longest Repeated Subsequence",
+    "Longest Increasing Subsequence","Space Optimized Solution of LCS","LCS of three strings",
+    "Maximum Sum Increasing Subsequence","Count all subsequences having product less than K",
+    "Longest subsequence with difference between adjacent = 1",
+    "Maximum subsequence sum such that no three are consecutive","Egg Dropping Problem",
+    "Maximum Length Chain of Pairs","Maximum size square sub-matrix with all 1s",
+    "Maximum sum of pairs with specific difference","Min Cost Path Problem",
+    "Maximum difference of zeros and ones in binary string","Minimum number of jumps to reach end",
+    "Minimum cost to fill given weight in a bag","Minimum removals from array to make max-min ≤ K",
+    "Longest Common Substring","Count ways to reach given score in a game",
+    "Count Balanced Binary Trees of Height h","Largest Sum Contiguous Subarray [V.V.V.V IMP]",
+    "Smallest sum contiguous subarray","Unbounded Knapsack (Repetition allowed)","Word Break Problem",
+    "Largest Independent Set Problem","Partition problem","Longest Palindromic Subsequence",
+    "Count All Palindromic Subsequence in a given String","Longest Palindromic Substring",
+    "Longest alternating subsequence","Weighted Job Scheduling",
+    "Coin game winner where every player has three choices","Count Derangements [IMPORTANT]",
+    "Maximum profit by buying and selling share at most twice","Optimal Strategy for a Game",
+    "Optimal Binary Search Tree","Palindrome Partitioning Problem","Word Wrap Problem",
+    "Mobile Numeric Keypad Problem [IMP]","Boolean Parenthesization Problem",
+    "Largest rectangular sub-matrix whose sum is 0",
+    "Largest area rectangular sub-matrix with equal 1s and 0s [IMP]",
+    "Maximum sum rectangle in a 2D matrix","Maximum profit buying and selling share at most k times",
+    "Find if a string is interleaved of two other strings","Maximum Length of Pair Chain"
+  ]},
+  {topic:"Graph",problems:[
+    "Create a Graph, print it","Implement BFS algorithm","Implement DFS Algo",
+    "Detect Cycle in Directed Graph using BFS/DFS","Detect Cycle in UnDirected Graph using BFS/DFS",
+    "Search in a Maze","Minimum Step by Knight","Flood fill algo","Clone a graph",
+    "Making wired Connections","Word Ladder","Dijkstra algo","Implement Topological Sort",
+    "Minimum time for each job in a DAG","Find whether it is possible to finish all tasks",
+    "Find the no. of Islands","Find order of characters from alien language dictionary",
+    "Implement Kruskal's Algorithm","Implement Prim's Algorithm","Total no. of Spanning trees in a graph",
+    "Implement Bellman Ford Algorithm","Implement Floyd Warshall Algorithm",
+    "Travelling Salesman Problem","Graph Colouring Problem","Snake and Ladders Problem",
+    "Find bridge in a graph","Count Strongly connected Components — Kosaraju Algo",
+    "Check whether a graph is Bipartite or Not","Detect Negative cycle in a graph",
+    "Longest path in a Directed Acyclic Graph","Journey to the Moon","Cheapest Flights Within K Stops",
+    "Oliver and the Game","Water Jug problem using BFS",
+    "Find if there is a path of more than k length from source","M-Colouring Problem",
+    "Minimum edges to reverse to make path from source to destination",
+    "Paths to travel each node using each edge — Seven Bridges","Vertex Cover Problem",
+    "Chinese Postman or Route Inspection","Number of Triangles in Directed and Undirected Graph",
+    "Minimise cashflow among friends","Two Clique Problem"
+  ]},
+  {topic:"Heap",problems:[
+    "Implement a MaxHeap/MinHeap using arrays and recursion","Sort an Array using heap — HeapSort",
+    "Maximum of all subarrays of size k","K largest element in an array",
+    "Kth smallest and largest element in an unsorted array","Merge K sorted arrays [IMP]",
+    "Merge 2 Binary Max Heaps","Kth largest sum continuous subarrays","Reorganize strings",
+    "Merge K Sorted Linked Lists [V.IMP]","Smallest range in K Lists","Median in a stream of Integers",
+    "Check if a Binary Tree is Heap","Connect n ropes with minimum cost","Convert BST to Min Heap",
+    "Convert min heap to max heap","Rearrange chars so no two adjacent are same",
+    "Minimum sum of two numbers formed from digits of array"
+  ]},
+  {topic:"Trie",problems:[
+    "Construct a trie from scratch","Find shortest unique prefix for every word in a list",
+    "Word Break Problem — Trie solution","Given sequence of words, print all anagrams together",
+    "Implement a Phone Directory","Print unique rows in a given boolean matrix"
+  ]},
+  {topic:"Bit Manipulation",problems:[
+    "Count set bits in an integer","Find the two non-repeating elements in array of repeating elements",
+    "Count number of bits to be flipped to convert A to B","Count total set bits in all numbers from 1 to n",
+    "Program to find whether a number is power of two","Find position of the only set bit",
+    "Copy set bits in a range","Divide two integers without using *, / and mod",
+    "Calculate square without using *, / and pow()","Power Set"
+  ]}
+];
+
+const SK = 'f450_v3';
+let S = {}; // state
+let filter = 'all';
+let goalTarget = 5;
+let openNotes = new Set();
+let openSections = new Set();
+
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SK) || '{}');
+    S = raw.problems || {};
+    goalTarget = raw.goalTarget || 5;
+  } catch(e) { S = {}; }
+}
+
+function save() {
+  try { localStorage.setItem(SK, JSON.stringify({ problems: S, goalTarget })); } catch(e) {}
+}
+
+function k(topic, i) { return topic + '::' + i; }
+function get(topic, i) { return S[k(topic,i)] || {}; }
+function set(topic, i, patch) {
+  const key = k(topic, i);
+  S[key] = { ...S[key], ...patch };
+  save();
+}
+
+// ── STREAK ──
+function todayStr() { return new Date().toISOString().slice(0,10); }
+
+function updateStreak(didSolveToday) {
+  const sd = JSON.parse(localStorage.getItem('f450_streak') || '{"days":0,"last":""}');
+  const today = todayStr();
+  if (didSolveToday) {
+    if (sd.last === today) { /* already counted */ }
+    else if (sd.last === yesterday()) { sd.days++; sd.last = today; }
+    else { sd.days = 1; sd.last = today; }
+  }
+  localStorage.setItem('f450_streak', JSON.stringify(sd));
+  return sd.days;
+}
+
+function yesterday() {
+  const d = new Date(); d.setDate(d.getDate()-1);
+  return d.toISOString().slice(0,10);
+}
+
+// solved today count
+function solvedToday() {
+  let n = 0;
+  const today = todayStr();
+  Object.values(S).forEach(v => { if (v.solvedDate === today) n++; });
+  return n;
+}
+
+// ── STATS ──
+function getStats() {
+  let total=0,done=0,rev=0;
+  DATA.forEach(t => t.problems.forEach((_,i) => {
+    total++;
+    const v = get(t.topic,i);
+    if (v.d) done++;
+    if (v.r) rev++;
+  }));
+  return {total,done,rev};
+}
+
+function updateUI() {
+  const {total,done,rev} = getStats();
+  const pct = Math.round(done/total*100);
+  document.getElementById('hbar').style.width = pct+'%';
+  document.getElementById('hpct').textContent = pct+'%';
+  document.getElementById('h-done').textContent = done;
+  document.getElementById('h-left').textContent = total-done;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-left').textContent = total-done;
+  document.getElementById('s-rev').textContent = rev;
+  document.getElementById('f-pct').textContent = pct+'% complete · progress saved locally';
+
+  // streak
+  const today = todayStr();
+  const todayDone = done > 0 && Object.values(S).some(v => v.solvedDate === today);
+  const streak = updateStreak(todayDone);
+  document.getElementById('streak-num').textContent = streak;
+
+  // daily goal ring
+  const td = solvedToday();
+  document.getElementById('goal-today').textContent = td;
+  document.getElementById('goal-target-disp').textContent = goalTarget;
+  document.getElementById('goal-input').value = goalTarget;
+  const circ = 188.5;
+  const offset = circ - Math.min(td/goalTarget,1)*circ;
+  document.getElementById('goal-ring-fill').style.strokeDashoffset = offset;
+
+  // revision panel
+  renderRevPanel();
+}
+
+function renderRevPanel() {
+  const panel = document.getElementById('rev-panel');
+  const list = document.getElementById('rev-list');
+  const items = [];
+  DATA.forEach(t => t.problems.forEach((p,i) => {
+    if (get(t.topic,i).r) items.push({topic:t.topic,name:p,i});
+  }));
+  if (items.length === 0) { panel.classList.remove('show'); return; }
+  panel.classList.add('show');
+  list.innerHTML = items.map(it => `
+    <div class="rev-item">
+      <span class="rev-item-topic">${it.topic}</span>
+      <span class="rev-item-name">${it.name}</span>
+      <button class="rev-clear-btn" onclick="clearRev('${it.topic}',${it.i})">✕</button>
+    </div>`).join('');
+}
+
+function clearRev(topic, i) {
+  set(topic, i, {r:false});
+  renderAll();
+}
+
+// ── DIFF CYCLE ──
+const DIFFS = [null,'easy','medium','hard'];
+function cycleDiff(topic, i) {
+  const v = get(topic,i);
+  const cur = DIFFS.indexOf(v.diff||null);
+  const next = DIFFS[(cur+1)%DIFFS.length];
+  set(topic, i, {diff: next});
+  renderAll();
+}
+
+function diffClass(d) {
+  if (d==='easy') return 'diff-easy';
+  if (d==='medium') return 'diff-medium';
+  if (d==='hard') return 'diff-hard';
+  return 'diff-none';
+}
+
+function diffLabel(d) {
+  if (d==='easy') return 'Easy';
+  if (d==='medium') return 'Med';
+  if (d==='hard') return 'Hard';
+  return '· · ·';
+}
+
+// ── ACTIONS ──
+function toggleDone(topic, i) {
+  const v = get(topic,i);
+  const newDone = !v.d;
+  set(topic, i, {d: newDone, solvedDate: newDone ? todayStr() : null});
+  renderAll();
+}
+
+function toggleRev(topic, i) {
+  const v = get(topic,i);
+  set(topic, i, {r: !v.r});
+  renderAll();
+}
+
+function toggleNote(topic, i) {
+  const id = k(topic,i);
+  if (openNotes.has(id)) openNotes.delete(id);
+  else openNotes.add(id);
+  renderAll();
+}
+
+function saveNote(topic, i, val) {
+  set(topic, i, {note: val.trim()});
+  // don't re-render on every keystroke
+}
+
+function setFilter(f, btn, cls) {
+  filter = f;
+  document.querySelectorAll('.pill').forEach(p => p.className='pill');
+  btn.className = 'pill ' + cls;
+  renderAll();
+}
+
+function setGoal() {
+  const v = parseInt(document.getElementById('goal-input').value)||5;
+  goalTarget = Math.max(1,Math.min(50,v));
+  save();
+  updateUI();
+}
+
+// ── RENDER ──
+function renderAll() {
+  updateUI();
+  const search = document.getElementById('search').value.toLowerCase().trim();
+  const topicF = document.getElementById('topic-filter').value;
+  const container = document.getElementById('topics');
+
+  // save which sections are currently open before wiping DOM
+  container.querySelectorAll('.topic-sec').forEach(sec => {
+    const body = sec.querySelector('.topic-body');
+    const name = sec.querySelector('.topic-name').textContent;
+    if (body && body.classList.contains('open')) openSections.add(name);
+    else openSections.delete(name);
+  });
+
+  container.innerHTML = '';
+  let any = false;
+
+  DATA.forEach((t,ti) => {
+    if (topicF && t.topic !== topicF) return;
+
+    const filtered = t.problems.map((p,i) => ({p,i})).filter(({p,i}) => {
+      const v = get(t.topic,i);
+      if (search && !p.toLowerCase().includes(search)) return false;
+      if (filter==='done' && !v.d) return false;
+      if (filter==='todo' && v.d) return false;
+      if (filter==='rev' && !v.r) return false;
+      if (filter==='hard' && v.diff!=='hard') return false;
+      if (filter==='notes' && !v.note) return false;
+      return true;
+    });
+
+    if (!filtered.length) return;
+    any = true;
+
+    const total = t.problems.length;
+    const doneCount = t.problems.filter((_,i) => get(t.topic,i).d).length;
+    const pct = total ? Math.round(doneCount/total*100) : 0;
+    const dotCls = doneCount===0?'':doneCount===total?'done':'partial';
+    const complete = doneCount===total;
+
+    const rows = filtered.map(({p,i}) => {
+      const v = get(t.topic,i);
+      const noteOpen = openNotes.has(k(t.topic,i));
+      return `
+        <div class="p-row ${v.d?'p-done-row':''}">
+          <div class="cb ${v.d?'on':''}" onclick="event.stopPropagation();toggleDone('${t.topic}',${i})"><span class="cb-tick">✓</span></div>
+          <span class="p-name ${v.d?'struck':''}">${p}</span>
+          <span class="diff-tag ${diffClass(v.diff||null)}" onclick="event.stopPropagation();cycleDiff('${t.topic}',${i})" title="Click to cycle difficulty">${diffLabel(v.diff||null)}</span>
+          <button class="rev-btn ${v.r?'on':''}" onclick="event.stopPropagation();toggleRev('${t.topic}',${i})">${v.r?'★':'☆'} rev</button>
+          <button class="note-btn ${v.note?'has-note':''}" onclick="event.stopPropagation();toggleNote('${t.topic}',${i})" title="Add note">${v.note?'📝':'+ note'}</button>
+        </div>
+        <div class="note-area-wrap ${noteOpen?'open':''}">
+          <textarea class="note-area" placeholder="Add your note, approach, link..." rows="2"
+            onchange="saveNote('${t.topic}',${i},this.value)"
+            oninput="saveNote('${t.topic}',${i},this.value)"
+          >${v.note||''}</textarea>
+        </div>`;
+    }).join('');
+
+    const sec = document.createElement('div');
+    sec.className = 'topic-sec';
+    sec.style.animationDelay = (ti*.025)+'s';
+    sec.innerHTML = `
+      <div class="topic-hd" onclick="toggleSec(this)">
+        <div class="topic-dot ${dotCls}"></div>
+        <div class="topic-name">${t.topic}</div>
+        <span class="topic-badge ${complete?'show':''}">DONE ✓</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:${pct}%"></div></div>
+        <div class="topic-cnt">${doneCount}/${total}</div>
+        <svg class="topic-chev" viewBox="0 0 16 16" fill="none">
+          <path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="topic-body">${rows}</div>`;
+    container.appendChild(sec);
+
+    // restore open state
+    if (openSections.has(t.topic)) {
+      sec.querySelector('.topic-body').classList.add('open');
+      sec.querySelector('.topic-chev').classList.add('open');
+    }
+  });
+
+  if (!any) container.innerHTML = '<div class="empty">No problems match.</div>';
+}
+
+function toggleSec(hd) {
+  const body = hd.nextElementSibling;
+  const chev = hd.querySelector('.topic-chev');
+  const name = hd.querySelector('.topic-name').textContent;
+  const open = body.classList.toggle('open');
+  chev.classList.toggle('open', open);
+  if (open) openSections.add(name);
+  else openSections.delete(name);
+}
+
+function resetAll() {
+  if (confirm('Reset ALL progress, notes and difficulty tags? This cannot be undone.')) {
+    S = {}; save();
+    localStorage.removeItem('f450_streak');
+    renderAll();
+  }
+}
+
+function init() {
+  load();
+  const sel = document.getElementById('topic-filter');
+  DATA.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t.topic; o.textContent = t.topic;
+    sel.appendChild(o);
+  });
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
